@@ -176,3 +176,4 @@ live files.
 | Fix | Folder | Status |
 |---|---|---|
 | Event Date calendar missing for recurring events in the Offline Cart (E79280) | [`recurring-event-calendar-fix/`](./recurring-event-calendar-fix/README.md) | applied & verified |
+| "Excel" export button missing on the State Coordinator Events list | [`state-coordinator-excel-button-fix/`](./state-coordinator-excel-button-fix/README.md) | backup done, fix pending |
