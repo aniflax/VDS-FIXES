@@ -170,6 +170,27 @@ document.querySelectorAll('.buttons-excel').length // should be 1
 
 ---
 
-## 7. Applied (to be confirmed)
+## 7. Applied & verified
 
-_(Filled in after the change is applied to the live site.)_
+Applied to the live site on **2026-10-06** via WordPress **Appearance → Theme
+File Editor** (theme `vds`), on this one file only:
+
+- `wp-content/themes/vds/statefinance/f-manageEventsStateFinance.php`
+
+Post-change verification (`https://backend.vaidicpujas.org/state_coordinator/`):
+
+| Check | Before | After |
+|---|---|---|
+| `.dt-buttons` containers | 0 | **1** |
+| `.buttons-excel` buttons | 0 | **1** |
+| second jQuery include loaded | no | **yes** |
+| editor file size | 82471 bytes | 82559 bytes |
+
+The Excel button (`BUTTON.dt-button buttons-excel buttons-html5`) is now present
+in the events table controls row, matching the old test server.
+
+The exact post-change copy is kept under `fixed/` for reference. The live file is
+byte-for-byte this `fixed/` copy.
+
+To roll back: restore the file in `backups/` (pre-change version) over the live
+file.
