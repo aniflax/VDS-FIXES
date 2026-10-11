@@ -107,8 +107,50 @@ Past Payments" box.
 
 ---
 
-## 8. Status
+## 8. Applied & verified
 
-- [x] Original backed up (committed first)
-- [ ] Applied to the live site
-- [ ] Post-change verified
+Applied to the live site on **2026-10-11** via WordPress **Appearance → Theme File
+Editor** (theme `vds`), on this one file only:
+
+```
+wp-content/themes/vds/cartpayments/v-vds_manage_cart_offline_single_payments.php
+```
+
+The exact post-change copy is kept under `fixed/`.
+
+SHA-256 / size:
+
+```
+c0ba36938171f3f082523ff59e0d7bcaa68c5dbb4f6aee7ec1af7c16aa04877b   110104 bytes  backups/... (pre-change)
+a8a6304c9413543eccb34d610d10639c52dd5441cd4aa04a7c19bac10087a83b   110274 bytes  fixed/...   (post-change)
+```
+
+The only difference between the two files (verified with `diff`):
+
+```
+409a410
+> <?php /* --- Search Donor by Past Payments: temporarily disabled (kept for later) ---
+481a483
+> --- end temporarily-disabled Search Donor section --- */ ?>
+```
+
+Two lines added, nothing else changed.
+
+Post-change verification (`https://backend.vaidicpujas.org/offlinecart/`):
+
+| Check | Before | After |
+|---|---|---|
+| "Search Donor by Past Payments" heading present | yes | **no** |
+| element `#searchUserSectin` / `#search-mobile` present | yes | **no** |
+| first section on the page | Search Donor | **Step 1 : User/Donor Details** |
+| sections shown | … | Step 1, Step 2, Step 3, Step 4 |
+| PHP fatal / parse errors | none | none |
+
+WordPress's own "sandbox" check (which test-includes the proposed file before
+saving) passed, so the file has no syntax error.
+
+## 9. How to re-enable later
+
+Delete the two wrapper lines at 410 and 483 (or restore the pre-change file from
+`backups/`) — the "Search Donor by Past Payments" section then returns exactly as
+it was.
