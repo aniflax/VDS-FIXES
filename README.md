@@ -179,3 +179,4 @@ live files.
 | "Excel" export button missing on the State Coordinator Events list | [`state-coordinator-excel-button-fix/`](./state-coordinator-excel-button-fix/README.md) | applied & verified |
 | Edit Event summary always shows "Non GST Event" (`events/f-editEvents.php`) | [`edit-summary-gst-event-fix/`](./edit-summary-gst-event-fix/README.md) | applied & verified |
 | Hide "Search Donor by Past Payments" on the Offline Cart (`cartpayments/v-vds_manage_cart_offline_single_payments.php`) | [`offlinecart-search-donor-disable/`](./offlinecart-search-donor-disable/README.md) | applied & verified |
+| State Coordinator report showed only a few participants for an event (`coordinators/f-vdsCoordinatorRole.php`) | [`state-coordinator-event-participants-fix/`](./state-coordinator-event-participants-fix/README.md) | applied & verified |

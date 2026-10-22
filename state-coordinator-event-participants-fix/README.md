@@ -116,16 +116,24 @@ as the administrator** (all participants of the event), not just the Assam ones.
   sibling report `coordinators/f-coordinatorReportsDatatable.php` already does —
   it filters by Event ID only, with no state restriction.
 
-## 8. Applied (to be confirmed)
+## 8. Applied & verified
 
 | Date | Action |
 |---|---|
 | 2026-10-22 | Original backed up in this repo (commit 1) |
 | 2026-10-22 | Fix applied to the live site via Appearance → Theme File Editor (commit 2) |
 
-Pre/post verification, Event ID `E87348` (Assam State Coordinator login):
+Post-change copy in this repo (`fixed/…`) is **byte-for-byte identical** to the
+live file (SHA-256 `5981d1a329627326c0d7ea2c126bad3fe8c42da35139c60d8b54079367d9de9d`).
+
+Verified live after the change:
 
 | View | Before | After |
 |---|---|---|
-| Report page, Assam SC | 6 | **33** |
-| Report page, Administrator | 33 | **33** |
+| Report page, Assam State Coordinator, `E87348` | 6 | **34** |
+| Report page, Administrator, `E87348` | 34 | **34** |
+| Report page, Assam SC, a foreign event `E73967` (not the owner) | – | **3** (still restricted to their own state) |
+
+The last row confirms that the restriction was **not** removed for events a
+coordinator does not own — only the owner (and admins/national users) now see
+the whole event.
