@@ -52,7 +52,7 @@ SHA-256:
 ```
 a0c4d6fd0aace2eadfc574d82d69bc303909b085e7f714dfa257a72a567c0dec  api_get_customSankalpas.php (original = fixed)
 83c802eabe3f27b108a39260e9731d89c7a3304636ac720d98a4632be499ad02  v-vds_manage_cart_offline_single_payments.php (original)
-cea4ee269e7613ea6821094e4481b651f2b33e181006d23a6e017a4ab2cc681f  v-vds_manage_cart_offline_single_payments.php (fixed)
+a48df2d393b4cb6ab0a8b87a8f1ea2b72bc31d85f4581b821b74175938fe321c  v-vds_manage_cart_offline_single_payments.php (fixed)
 ```
 
 ## 3. The change (only in `v-vds_manage_cart_offline_single_payments.php`)
@@ -66,6 +66,9 @@ cea4ee269e7613ea6821094e4481b651f2b33e181006d23a6e017a4ab2cc681f  v-vds_manage_c
    - keeps the field `readonly` for every event type, so a random date cannot
      be typed; for recurring events the cursor becomes a pointer and a click
      opens the calendar;
+   - shows a calendar button next to the field for recurring events (hidden
+     for one-off events); clicking the button or the "Event Date" label also
+     opens the picker;
    - computes `minDate = later of (today, event start date)` and
      `maxDate = event end date`;
    - stores that window on `#DescModal` for submit-time validation.
@@ -94,6 +97,12 @@ the pre-change versions.
   | E73967 (daily) | 2026-04-01 | 2027-03-31 | today (2026-11-21) / 2027-03-31 |
   | E19892 (daily) | 2021-11-02 | `0000-00-00` | today / no upper bound |
   | one-off | — | — | read-only start date, no calendar |
+
+- Reproduced the full flow in headless Chromium against the live site:
+  search `E73967` → **Add** → calendar button appears → clicking the button or
+  the field opens the picker on Nov 2026 with past days and dates after the
+  event end disabled. The same run on a one-off event shows no button and no
+  picker.
 
 ## 6. How to verify in the browser
 

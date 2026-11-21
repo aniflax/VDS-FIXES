@@ -1107,7 +1107,10 @@ function vds_manage_cart_offline_single_payments($atts)
 										<div class="row vds_row">
 											<div class="col-md-3 vds_label" id="custom_event_date_lbl">Event Date </div>
 											<div class="col-md-7">
-												<input style="border: 1px ; background-color: white;" type="text" name="custom_event_date" id="custom_event_date">
+												<div style="display:flex; gap:6px; align-items:center;">
+													<input style="border: 1px ; background-color: white; flex:1;" type="text" name="custom_event_date" id="custom_event_date" title="Click to choose the event date">
+													<button type="button" id="custom_event_date_btn" class="btn btn-default" style="display:none; padding:4px 10px;" title="Choose event date"><i class="fa fa-calendar" aria-hidden="true"></i></button>
+												</div>
 											</div>
 										</div>
 
@@ -2135,6 +2138,7 @@ function vds_manage_cart_offline_single_payments($atts)
 							$('#custom_event_date').val("");
 							$('#custom_event_date').prop("readonly", true);
 							$('#custom_event_date').css('cursor', 'default');
+							$('#custom_event_date_btn').hide();
 							$('#DescModal').data('vdsIsRecurring', false).removeData('vdsDateMin').removeData('vdsDateMax');
 							$('#custom_event_date').prop("hidden", false);
 							$('#custom_event_date_lbl').prop("hidden", false);
@@ -2151,6 +2155,7 @@ function vds_manage_cart_offline_single_payments($atts)
 								$('#custom_event_date').prop('readonly', true);
 								$('#custom_event_date').prop('disabled', false);
 								$('#custom_event_date').css('cursor', isRecurringEvent ? 'pointer' : 'default');
+								$('#custom_event_date_btn').toggle(!!isRecurringEvent);
 								$('#DescModal').data('vdsIsRecurring', !!isRecurringEvent).removeData('vdsDateMin').removeData('vdsDateMax');
 
 								if (isRecurringEvent) {
@@ -2241,6 +2246,18 @@ function vds_manage_cart_offline_single_payments($atts)
 							$('#modal_table').dataTable().fnDraw();
 							$('#modal_table').dataTable().fnDestroy();
 							$("#modal_table").empty();
+						});
+						// Open the recurring-event calendar from the calendar button or the "Event Date" label too.
+						$('#custom_event_date_btn').on('click', function(e) {
+							e.preventDefault();
+							if ($.fn.datepicker) {
+								$('#custom_event_date').datepicker('show');
+							}
+						});
+						$('#custom_event_date_lbl').on('click', function() {
+							if ($('#DescModal').data('vdsIsRecurring') && $.fn.datepicker) {
+								$('#custom_event_date').datepicker('show');
+							}
 						});
 						// Custom Sankalpa is changed at the popup box
 						$('#sankalpaOptions').on('change', function() {
