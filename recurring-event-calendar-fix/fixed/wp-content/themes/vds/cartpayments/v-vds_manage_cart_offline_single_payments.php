@@ -76,7 +76,17 @@ function vds_manage_cart_offline_single_payments($atts)
 			<!--bootstrap -->
 			<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet">
 			<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-			<!-- jQuery UI is loaded once below; loading multiple versions breaks the datepicker widget -->
+			<!-- jQuery UI 1.12.1 is enqueued by WordPress in the page header.
+			     Do not load another jQuery UI version here: a second copy breaks
+			     the datepicker on some browsers/devices. The lines below are a
+			     fallback to the SAME version (1.12.1) from a second CDN, used only
+			     if the WordPress copy failed to load. -->
+			<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/base/jquery-ui.min.css">
+			<script type="text/javascript">
+				if (!(window.jQuery && jQuery.fn && jQuery.fn.datepicker)) {
+					document.write('<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"><\/script>');
+				}
+			</script>
 
 			<!-- data tables -->
 			<link href="/wp-content/themes/vds/assets/asset/plugins/datatables/plugins/bootstrap/dataTables.bootstrap4.min.css" rel="stylesheet" type="text/css" />
@@ -97,9 +107,6 @@ function vds_manage_cart_offline_single_payments($atts)
 
 			
 			
-			<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.10.0/themes/base/jquery-ui.css">
-			<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.10.0/jquery-ui.min.js"></script>
-
 			<!--<link href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" rel="stylesheet" type="text/css" />
 			<script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>-->
 			<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
@@ -133,6 +140,88 @@ function vds_manage_cart_offline_single_payments($atts)
 				#passwordHelpBlock {
 					font-size: x-small;
 					display: block;
+				}
+
+				/* Recurring-event date picker: keep the calendar usable and touch-friendly
+				   on every screen size (small laptops, tablets and phones). */
+				.ui-datepicker {
+					z-index: 2147483647 !important;
+					max-width: calc(100vw - 16px);
+					max-height: calc(100vh - 16px);
+					overflow-y: auto;
+					font-size: 14px;
+					touch-action: manipulation;
+					box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+				}
+				.ui-datepicker td a,
+				.ui-datepicker td span,
+				.ui-datepicker .ui-datepicker-prev,
+				.ui-datepicker .ui-datepicker-next {
+					min-width: 30px;
+					min-height: 28px;
+					line-height: 2;
+					text-align: center;
+				}
+				.ui-datepicker select.ui-datepicker-month,
+				.ui-datepicker select.ui-datepicker-year {
+					max-width: 46%;
+				}
+				@media (min-width: 601px) {
+					.ui-datepicker {
+						min-width: 280px;
+					}
+				}
+				@media (max-width: 800px) {
+					/* The popup itself has an inline 750px width; let it fit small screens. */
+					#DescModal .modal-dialog,
+					#DescModal .modal-content {
+						width: auto !important;
+						max-width: calc(100vw - 20px) !important;
+						margin-left: auto;
+						margin-right: auto;
+					}
+					#DescModal .modal-content {
+						max-height: calc(100vh - 20px);
+						overflow-y: auto;
+					}
+				}
+				@media (pointer: coarse) {
+					.ui-datepicker td a,
+					.ui-datepicker td span {
+						padding: 10px 4px;
+						min-width: 34px;
+						min-height: 34px;
+						font-size: 16px;
+						line-height: 1.4;
+					}
+					.ui-datepicker .ui-datepicker-prev,
+					.ui-datepicker .ui-datepicker-next {
+						min-height: 34px;
+					}
+				}
+				@media (max-width: 600px), (max-height: 700px) {
+					.ui-datepicker {
+						width: calc(100vw - 16px) !important;
+						max-width: 340px;
+						font-size: 16px;
+					}
+					.ui-datepicker td a,
+					.ui-datepicker td span {
+						padding: 10px 4px;
+						min-width: 34px;
+						min-height: 34px;
+						line-height: 1.4;
+					}
+					.ui-datepicker .ui-datepicker-prev,
+					.ui-datepicker .ui-datepicker-next {
+						min-height: 32px;
+					}
+					.ui-datepicker select.ui-datepicker-month,
+					.ui-datepicker select.ui-datepicker-year {
+						font-size: 16px;
+						height: auto;
+						padding: 4px;
+					}
 				}
 
 			</style>
@@ -2124,6 +2213,32 @@ function vds_manage_cart_offline_single_payments($atts)
 							return isNaN(vdsParsed.getTime()) ? null : vdsParsed;
 						}
 
+						// Keep an open datepicker fully inside the visible viewport on any
+						// screen size (small laptops, tablets, phones, rotation).
+						function vdsClampDatepickerPosition() {
+							var vdsPad = 8;
+							$('.ui-datepicker:visible').each(function() {
+								if (this.parentNode !== document.body) { return; }
+								var vdsRect = this.getBoundingClientRect();
+								if (!vdsRect.width || !vdsRect.height) { return; }
+								var vdsLeft = vdsRect.left;
+								var vdsTop = vdsRect.top;
+								var vdsMaxLeft = window.innerWidth - vdsRect.width - vdsPad;
+								var vdsMaxTop = window.innerHeight - vdsRect.height - vdsPad;
+								if (vdsLeft < vdsPad) { vdsLeft = vdsPad; }
+								if (vdsTop < vdsPad) { vdsTop = vdsPad; }
+								if (vdsLeft > vdsMaxLeft) { vdsLeft = Math.max(vdsPad, vdsMaxLeft); }
+								if (vdsTop > vdsMaxTop) { vdsTop = Math.max(vdsPad, vdsMaxTop); }
+								$(this).css({
+									left: vdsLeft + window.pageXOffset,
+									top: vdsTop + window.pageYOffset
+								});
+							});
+						}
+						$(window).on('resize.vdsDatePicker orientationchange.vdsDatePicker', function() {
+							setTimeout(vdsClampDatepickerPosition, 60);
+						});
+
 						$("#DescModal").on('show.bs.modal', function(e) {
 
 							var event_id = $('#custom_event_id').val();
@@ -2189,6 +2304,7 @@ function vds_manage_cart_offline_single_payments($atts)
 														'z-index': '2147483647',
 														'position': 'absolute'
 													});
+													vdsClampDatepickerPosition();
 												}, 0);
 											}
 										});

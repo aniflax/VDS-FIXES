@@ -52,7 +52,7 @@ SHA-256:
 ```
 a0c4d6fd0aace2eadfc574d82d69bc303909b085e7f714dfa257a72a567c0dec  api_get_customSankalpas.php (original = fixed)
 83c802eabe3f27b108a39260e9731d89c7a3304636ac720d98a4632be499ad02  v-vds_manage_cart_offline_single_payments.php (original)
-a48df2d393b4cb6ab0a8b87a8f1ea2b72bc31d85f4581b821b74175938fe321c  v-vds_manage_cart_offline_single_payments.php (fixed)
+60e449b1da3ff887b0831c74d7004567346e7fab20ce156b91a8f6648bd513fb  v-vds_manage_cart_offline_single_payments.php (fixed)
 ```
 
 ## 3. The change (only in `v-vds_manage_cart_offline_single_payments.php`)
@@ -77,6 +77,17 @@ a48df2d393b4cb6ab0a8b87a8f1ea2b72bc31d85f4581b821b74175938fe321c  v-vds_manage_c
    - for recurring events only, validates that the chosen date parses and lies
      within `[minDate, maxDate]`; otherwise it alerts and keeps the popup open.
    - one-off events are unaffected.
+
+4. **Device/browser responsiveness**
+   - removed the duplicate jQuery UI **1.10.0** include; the page was loading
+     both WordPress's 1.12.1 and 1.10.0, and the older build could take over on
+     devices where the first CDN copy was slow, breaking date selection. The
+     page now uses a single version (1.12.1), with a same-version fallback from
+     a second CDN if the WordPress copy fails to load.
+   - the open calendar is clamped inside the visible viewport (also on resize /
+     rotation), has a max height with scrolling on very short screens, and uses
+     larger touch targets on touch devices and small screens.
+   - the popup itself is width-limited below 800px so it fits tablets/phones.
 
 No other function on the page is touched.
 
@@ -103,6 +114,18 @@ the pre-change versions.
   the field opens the picker on Nov 2026 with past days and dates after the
   event end disabled. The same run on a one-off event shows no button and no
   picker.
+
+- Responsive checks (picker opened and a date selected successfully in each):
+
+  | Viewport | Picker size | Result |
+  |---|---|---|
+  | 1440×900 (MacBook Air M1) | 280×323 | fits, selects |
+  | 1366×768 (old Windows laptop) | 280×323 | fits, selects |
+  | 1024×600 (small laptop) | 340×371 | fits, selects |
+  | 844×390 (phone landscape, touch) | 340×374 | fits, selects |
+  | 768×1024 (tablet, touch) | 280×384 | fits, selects |
+  | 390×844 (phone, touch) | 340×382 | fits, selects |
+  | 568×320 (very small) | 340×304 | scrolls, selects |
 
 ## 6. How to verify in the browser
 
