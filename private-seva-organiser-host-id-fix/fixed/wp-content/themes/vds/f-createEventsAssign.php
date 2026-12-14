@@ -887,7 +887,7 @@ function vds_create_private_samoohik_events_assign( $atts ) {
 		  $organiserRole = sanitize_text_field($_POST['organiserRole']);
 		  $organiserTeacherCode = sanitize_text_field($_POST['organiserTeacherCode']);
 		  $organiserCollectCash = sanitize_text_field($_POST['organiserCollectCash']);	  
-
+		  
 		  // Reuse an existing host/organiser when the browser-side lookup did not fill the hidden IDs,
 		  // and keep mobiles within the varchar(10) columns.
 		  $resolvedIds = vds_resolve_event_host_organiser_ids($hostid, $email, $organiserid, $organiseremail);
@@ -895,7 +895,6 @@ function vds_create_private_samoohik_events_assign( $atts ) {
 		  $organiserid = $resolvedIds['organiser_id'];
 		  $mobile = vds_normalize_mobile($mobile);
 		  $organisermobile = vds_normalize_mobile($organisermobile);
-
 		  $cashierID = sanitize_text_field($_POST['cashierName']);
 		  $coordinatorID = sanitize_text_field($_POST['coordinatorName']);		
 		  $requestImprest = $_POST['requestImprest'];
