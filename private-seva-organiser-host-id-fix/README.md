@@ -208,7 +208,32 @@ Note: `vds_create_private_samoohik_events_assign()` is not registered on any
 published page (the `f-createEventsAssign.php` shortcode is not in use), but the
 guard was fixed there too for consistency.
 
-## 9. Roll back
+## 9. End-to-end test of the real handler (live code, rolled back)
+
+The actual shortcode handler `vds_create_private_samoohik_events()` was executed
+with a real `$_POST` payload as user `172` (`vds_coordinator` +
+`um_state-coordinator`), inside `START TRANSACTION` / `ROLLBACK` (a shutdown hook
+rolled back too, in case `exit()` fired). No schema change, no kept data.
+
+| Scenario | Input | Result |
+|---|---|---|
+| A - existing host + existing organiser | host `sumsri2000@gmail.com`, organiser `shreaunsh.53@gmail.com` | **Success**; event created with `host_id = 22098`, `organiser_id = 11879`; 0 new host/organiser rows |
+| B - new organiser with a colliding name | organiser name `Preetha`, new email (WP login `preetha1` already exists, ID `15036`) | **Success**; event created; new organiser row + WP user `59592` with login `preetha`; no "not created/available" |
+| C - host mobile with country code | host mobile `+91 98765 43210` | **Success**; host row created with `mobile = 9876543210` |
+
+Post-run verification:
+
+```
+hosts 25903, organisers 11539, events 89419, wp_users 53064  (same as before the test)
+QA events / hosts / organisers / users left behind: 0
+```
+
+Scenario B is the exact case that used to fail: the old code always submitted
+`preetha1` (which already exists, ID 15036), so `wp_insert_user()` returned
+`WP_Error` and the organiser INSERT died on `wp_user = ''`.
+
+## 10. Roll back
 
 Restore the four files from `backups/`.
+
 
