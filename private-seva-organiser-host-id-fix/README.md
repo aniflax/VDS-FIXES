@@ -174,3 +174,41 @@ Copy the four files from `backups/` back to the same server paths.
 3. Private event with a host mobile entered as `+91 98765 43210`: event must be
    created and `wp_vds_host.mobile` must be `9876543210`.
 4. `php -l` on all four files.
+
+---
+
+## 8. Applied on 2026-12-14 — checks run
+
+Change applied to the live theme files listed in section 4. Post-change copies are
+in `fixed/`.
+
+SHA-256 of the changed files:
+
+```
+eb2101de175dacc298c0bded8d26ffab21e834046d1d0dee3157dca86b6e7279  helpers/f-standardfunctions.php
+e415ae5c17815dc4594972eb2c5258b46947ccf5e2006f379875e01078836f43  events/f-createEvents.php
+b3ad85bcfb1be10db816272df899ebea85db01ab5a1129580ba6a3b855971454  events/f-editEvents.php
+bffd46860618597ab43c742129505c1676c91234f1f116ba80f3b638b73d2e45  f-createEventsAssign.php
+```
+
+| Check | Result |
+|---|---|
+| `php -l` on all four files | no syntax errors |
+| `vds_normalize_mobile('+91 98765 43210')` | `9876543210` |
+| `vds_normalize_mobile('09876543210')` | `9876543210` |
+| `vds_resolve_event_host_organiser_ids('', 'sumsri2000@gmail.com', '', 'shreaunsh.53@gmail.com')` | host `22098`, organiser `11879` (existing rows reused) |
+| New-login generation for `Preetha` / `Sajayan` / `Sumathi Srinivasan` | `preetha` / `sajayan` / `sumathi_srinivasan` (free base login, was previously forced to `preetha1` etc. and collided) |
+| New-login generation for a non-Latin name (`श्रीराम`) | `organiser` → `organiser1` ... (was an empty login → `WP_Error`) |
+| `vds_get_organiser_wp_user()` with an email that already has a WP user | returns the existing user ID (`15036`), no insert |
+
+Not changed: `wp_vds_organiser` / `wp_vds_host` schema, existing rows (including the
+368 legacy `wp_user = 0` rows), JS duplicate-lookup behaviour.
+
+Note: `vds_create_private_samoohik_events_assign()` is not registered on any
+published page (the `f-createEventsAssign.php` shortcode is not in use), but the
+guard was fixed there too for consistency.
+
+## 9. Roll back
+
+Restore the four files from `backups/`.
+
